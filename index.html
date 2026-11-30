@@ -47,8 +47,10 @@ header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .meta{display:flex;flex-wrap:wrap;gap:.5rem 1rem;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
 .meta b{color:var(--ink);font-weight:500}
 
-.sec{display:grid;grid-template-columns:1fr 1fr;gap:0 2.5rem;padding-block:1.2rem;border-top:1px solid var(--line)}
-.sec:first-of-type{border-top:0}
+.sec{padding-block:1.2rem;border-top:1px solid var(--line)}
+.dayhead+.sec{border-top:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 2.5rem;align-items:start}
+.row+.row{border-top:1px dashed var(--line);padding-top:1rem}
 .col{min-width:0}
 .col h2{margin:0 0 .6rem;font-size:1.08rem;line-height:1.4;text-wrap:balance}
 .zh h2{font-family:var(--zh);color:var(--accent)}
@@ -58,14 +60,13 @@ header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .en h3{font-family:var(--enf);font-size:1rem;color:var(--en);margin:1.2em 0 .5em}
 .lab{display:none;font-size:.72rem;letter-spacing:.12em;color:var(--muted);margin-bottom:.4rem}
 body.m-zh .en, body.m-en .zh{display:none}
-body.m-zh .sec, body.m-en .sec{grid-template-columns:1fr;max-width:46rem;margin-inline:auto}
-body.m-seq .sec{grid-template-columns:1fr;max-width:46rem;margin-inline:auto}
-body.m-seq .en{border-left:3px solid var(--accent-soft);padding-left:1rem;margin-top:.4rem}
-body.m-seq .lab{display:block}
+body.m-zh .sec, body.m-en .sec, body.m-seq .sec{max-width:46rem;margin-inline:auto}
+body.m-zh .row, body.m-en .row, body.m-seq .row{grid-template-columns:1fr}
+body.m-zh .row+.row, body.m-en .row+.row{border-top:0;padding-top:0}
+body.m-seq .en{border-left:3px solid var(--accent-soft);padding-left:1rem;margin-bottom:.6rem}
 @media (max-width:760px){
-  .sec{grid-template-columns:1fr}
-  .en{border-left:3px solid var(--accent-soft);padding-left:1rem;margin-top:.4rem}
-  .lab{display:block}
+  .row{grid-template-columns:1fr}
+  .en{border-left:3px solid var(--accent-soft);padding-left:1rem;margin-bottom:.6rem}
 }
 
 .quiz{margin-top:2rem;padding:1.3rem;background:var(--paper);border:1px solid var(--line);border-radius:12px;max-width:46rem;margin-inline:auto}
@@ -165,12 +166,14 @@ function render(){
     <div class="meta"><span>約 <b>${Math.round(d.min)}</b> 分鐘</span><span>中文 <b>${d.zc.toLocaleString()}</b> 字</span><span>English <b>${d.ew.toLocaleString()}</b> words</span></div>
   </section>`;
   for(const b of d.b){
-    const zh=b.zh.map(p=>`<p>${esc(p)}</p>`).join('');
-    const en=b.en.map(p=>p.startsWith('<h>')?`<h3>${esc(p.slice(3))}</h3>`:`<p>${esc(p)}</p>`).join('');
-    h+=`<div class="sec">
-      <div class="col zh"><div class="lab">中文</div>${b.zh_h?`<h2>${esc(b.zh_h)}</h2>`:''}${zh}</div>
-      <div class="col en"><div class="lab">ENGLISH</div>${b.en_h?`<h2>${esc(b.en_h)}</h2>`:''}${en}</div>
-    </div>`;
+    h+='<div class="sec">';
+    if(b.zh_h||b.en_h) h+=`<div class="row"><div class="col zh">${b.zh_h?`<h2>${esc(b.zh_h)}</h2>`:''}</div><div class="col en">${b.en_h?`<h2>${esc(b.en_h)}</h2>`:''}</div></div>`;
+    for(const [z,e] of (b.r||[[b.zh,b.en]])){
+      const zh=z.map(p=>`<p>${esc(p)}</p>`).join('');
+      const en=e.map(p=>p.startsWith('<h>')?`<h3>${esc(p.slice(3))}</h3>`:`<p>${esc(p)}</p>`).join('');
+      h+=`<div class="row"><div class="col zh">${zh}</div><div class="col en">${en}</div></div>`;
+    }
+    h+='</div>';
   }
   const qs=QUIZ[String(d.day)];
   if(qs&&qs.length){
