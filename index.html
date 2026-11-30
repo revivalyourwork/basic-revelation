@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="李常受《聖經中基本的啟示》每日約 10 分鐘中英對照閱讀，篇末附真理問答。">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}[hidden]{display:none!important}</style><title>聖經中基本的啟示 每日中英對照</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+/* Layout: one reading column per day; on wide screens each section sits as a ZH | EN pair, on phones stacked. */
+:root{
+  --bg:#f6f7f4; --paper:#ffffff; --ink:#1f2a2e; --muted:#66737a; --line:#dde2df;
+  --accent:#2f5d62; --accent-soft:#e3eeec; --en:#3c4a6b; --done:#4c7a3f;
+  --zh:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --enf:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141a1c; --paper:#1b2326; --ink:#e3e8e6; --muted:#97a4a8; --line:#2c373a;
+  --accent:#86c0b8; --accent-soft:#223532; --en:#b3c0e0; --done:#9ccc8a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a1c; --paper:#1b2326; --ink:#e3e8e6; --muted:#97a4a8; --line:#2c373a;
+  --accent:#86c0b8; --accent-soft:#223532; --en:#b3c0e0; --done:#9ccc8a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:0 4rem}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);
+  border-bottom:1px solid var(--line);padding-block:.7rem;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.book{font-family:var(--zh);font-weight:700;font-size:1.05rem;letter-spacing:.04em;margin-right:auto;min-width:0}
+.book small{display:block;font-family:var(--enf);font-weight:400;font-size:.78rem;color:var(--muted);letter-spacing:0}
+.btn{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  border-radius:8px;padding:.45rem .8rem;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,.daygrid a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[disabled]{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
+.seg button{font:inherit;font-size:.85rem;border:0;background:none;color:var(--muted);padding:.45rem .7rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--paper)}
+
+.dayhead{padding-block:2rem 1rem;display:grid;gap:.4rem}
+.eyebrow{font-size:.8rem;letter-spacing:.12em;color:var(--accent);font-weight:700}
+.dayhead h1{font-family:var(--zh);font-size:clamp(1.6rem,4vw,2.2rem);margin:0;text-wrap:balance}
+.dayhead .ent{font-family:var(--enf);font-style:italic;color:var(--en);font-size:1.1rem}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem 1rem;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.meta b{color:var(--ink);font-weight:500}
+
+.sec{display:grid;grid-template-columns:1fr 1fr;gap:0 2.5rem;padding-block:1.2rem;border-top:1px solid var(--line)}
+.sec:first-of-type{border-top:0}
+.col{min-width:0}
+.col h2{margin:0 0 .6rem;font-size:1.08rem;line-height:1.4;text-wrap:balance}
+.zh h2{font-family:var(--zh);color:var(--accent)}
+.en h2{font-family:var(--enf);color:var(--en);font-weight:600}
+.zh p{font-family:var(--zh);font-size:1.08rem;line-height:1.95;margin:0 0 1em;text-indent:2em;text-align:justify}
+.en p{font-family:var(--enf);font-size:1.02rem;line-height:1.7;margin:0 0 1em;color:var(--ink)}
+.en h3{font-family:var(--enf);font-size:1rem;color:var(--en);margin:1.2em 0 .5em}
+.lab{display:none;font-size:.72rem;letter-spacing:.12em;color:var(--muted);margin-bottom:.4rem}
+body.m-zh .en, body.m-en .zh{display:none}
+body.m-zh .sec, body.m-en .sec{grid-template-columns:1fr;max-width:46rem;margin-inline:auto}
+body.m-seq .sec{grid-template-columns:1fr;max-width:46rem;margin-inline:auto}
+body.m-seq .en{border-left:3px solid var(--accent-soft);padding-left:1rem;margin-top:.4rem}
+body.m-seq .lab{display:block}
+@media (max-width:760px){
+  .sec{grid-template-columns:1fr}
+  .en{border-left:3px solid var(--accent-soft);padding-left:1rem;margin-top:.4rem}
+  .lab{display:block}
+}
+
+.quiz{margin-top:2rem;padding:1.3rem;background:var(--paper);border:1px solid var(--line);border-radius:12px;max-width:46rem;margin-inline:auto}
+.quiz>h2{font-family:var(--zh);font-size:1.25rem;margin:0 0 .2rem;color:var(--accent)}
+.quiz>.sub{font-size:.85rem;color:var(--muted);margin:0 0 1rem}
+.qi{padding-block:1rem;border-top:1px solid var(--line);display:grid;gap:.55rem}
+.qi .qt{font-family:var(--zh);font-size:1.05rem;line-height:1.7;font-weight:600}
+.qi .qt .en{font-family:var(--enf);font-weight:400;font-style:italic;color:var(--en);font-size:.9rem;margin-left:.3rem}
+.opts{display:grid;gap:.45rem}
+.opt{font:inherit;font-family:var(--zh);text-align:left;font-size:.98rem;line-height:1.6;border:1px solid var(--line);background:var(--bg);
+  color:var(--ink);border-radius:8px;padding:.55rem .8rem;cursor:pointer;display:flex;gap:.6rem}
+.opt .k{font-family:var(--ui);color:var(--muted);font-weight:700}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--done);background:var(--accent-soft)}
+.opt.right .k{color:var(--done)}
+.opt.wrong{border-color:#b5483c;opacity:.8}
+.opt.wrong .k{color:#b5483c}
+.exp{font-size:.92rem;line-height:1.7;color:var(--ink);background:var(--accent-soft);border-radius:8px;padding:.6rem .8rem}
+.exp b{color:var(--accent)}
+.qi textarea{font:inherit;font-family:var(--zh);font-size:.98rem;width:100%;min-height:4.5rem;border:1px solid var(--line);
+  border-radius:8px;padding:.55rem .7rem;background:var(--bg);color:var(--ink);resize:vertical}
+.score{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:.6rem;border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;
+  margin-top:1.5rem;padding:1rem;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.done{display:flex;align-items:center;gap:.5rem;font-size:.95rem;cursor:pointer}
+.done input{width:1.2rem;height:1.2rem;accent-color:var(--done)}
+.navs{display:flex;gap:.5rem;flex-wrap:wrap}
+
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);
+  width:min(640px,calc(100vw - 32px));max-height:85vh;padding:1.2rem}
+dialog::backdrop{background:rgba(10,20,22,.45)}
+.dlghead{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.8rem}
+.dlghead h2{margin:0;font-family:var(--zh);font-size:1.15rem}
+.prog{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.chgroup{margin-bottom:1rem}
+.chgroup h3{font-family:var(--zh);font-size:.95rem;margin:0 0 .45rem;color:var(--accent)}
+.daygrid{display:flex;flex-wrap:wrap;gap:.4rem}
+.daygrid a{display:inline-grid;place-items:center;min-width:2.6rem;height:2.4rem;padding:0 .4rem;border:1px solid var(--line);
+  border-radius:8px;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums;font-size:.9rem}
+.daygrid a.read{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--done)}
+.daygrid a.cur{border-color:var(--accent);border-width:2px;font-weight:700}
+.note{font-size:.8rem;color:var(--muted);margin-top:.6rem;line-height:1.6}
+.loading{padding:3rem 0;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.dayhead,.sec{animation:fade .25s ease-out}}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="book">聖經中基本的啟示<small>The Basic Revelation in the Holy Scriptures</small></div>
+    <div class="seg" role="group" aria-label="顯示方式">
+      <button id="m-pair" data-m="pair" aria-pressed="true">對照</button>
+      <button id="m-seq" data-m="seq" aria-pressed="false">先中後英</button>
+      <button id="m-zh" data-m="zh" aria-pressed="false">中</button>
+      <button id="m-en" data-m="en" aria-pressed="false">EN</button>
+    </div>
+    <button class="btn" id="openList">目錄</button>
+  </header>
+
+  <main id="main"><div class="loading">載入中…</div></main>
+</div>
+
+<dialog id="list">
+  <div class="dlghead"><h2>每日進度</h2><span class="prog" id="prog"></span><button class="btn" id="closeList">關閉</button></div>
+  <div id="groups"></div>
+  <p class="note">每天約 10 分鐘：中文約 1,300 字、英文約 850 字（以中文每分鐘 350 字、英文每分鐘 150 字估算）。勾選「已讀」只記在這台裝置的瀏覽器裏。</p>
+</dialog>
+
+<script>
+const CN=['','一','二','三','四','五','六','七','八','九','十','十一'];
+let DAYS=[], QUIZ={}, cur=1, readSet=new Set();
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function load(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+function setMode(m){
+  document.body.className='m-'+m;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  save('br-mode',m);
+}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+
+function partOf(d){ // 第幾天 of this chapter
+  const same=DAYS.filter(x=>x.ch===d.ch); return [same.indexOf(d)+1,same.length];
+}
+function render(){
+  const d=DAYS[cur-1]; if(!d) return;
+  const [k,n]=partOf(d);
+  let h=`<section class="dayhead">
+    <div class="eyebrow">DAY ${d.day} / ${DAYS.length}　·　第${CN[d.ch]}章 ${k}/${n}</div>
+    <h1>${esc(d.zt)}</h1>
+    <div class="ent">Chapter ${d.ch} · ${esc(d.et)}</div>
+    <div class="meta"><span>約 <b>${Math.round(d.min)}</b> 分鐘</span><span>中文 <b>${d.zc.toLocaleString()}</b> 字</span><span>English <b>${d.ew.toLocaleString()}</b> words</span></div>
+  </section>`;
+  for(const b of d.b){
+    const zh=b.zh.map(p=>`<p>${esc(p)}</p>`).join('');
+    const en=b.en.map(p=>p.startsWith('<h>')?`<h3>${esc(p.slice(3))}</h3>`:`<p>${esc(p)}</p>`).join('');
+    h+=`<div class="sec">
+      <div class="col zh"><div class="lab">中文</div>${b.zh_h?`<h2>${esc(b.zh_h)}</h2>`:''}${zh}</div>
+      <div class="col en"><div class="lab">ENGLISH</div>${b.en_h?`<h2>${esc(b.en_h)}</h2>`:''}${en}</div>
+    </div>`;
+  }
+  const qs=QUIZ[String(d.day)];
+  if(qs&&qs.length){
+    h+=`<section class="quiz" aria-label="真理問答"><h2>真理問答</h2><p class="sub">讀完再作答，選擇題點選後會顯示解析；簡答題先用自己的話寫，再看參考答案。</p>`;
+    qs.forEach((q,i)=>{
+      h+=`<div class="qi" data-i="${i}"><div class="qt">${i+1}. ${esc(q.q)}${q.en?`<span class="en">${esc(q.en)}</span>`:''}</div>`;
+      if(q.type==='mc'){
+        h+=`<div class="opts">${q.opts.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${'ABCD'[j]}</span><span>${esc(o)}</span></button>`).join('')}</div><div class="exp" hidden></div>`;
+      }else{
+        h+=`<textarea id="ans-${d.day}-${i}" placeholder="用自己的話寫下來（不會送出）"></textarea><button class="btn showans" style="justify-self:start">看參考答案</button>
+        <div class="exp" hidden><b>參考答案：</b>${esc(q.ans)}${q.exp?`<br>${esc(q.exp)}`:''}</div>`;
+      }
+      h+='</div>';
+    });
+    h+=`<div class="score" id="score"></div></section>`;
+  }
+  h+=`<div class="foot">
+    <label class="done"><input type="checkbox" id="doneBox" ${readSet.has(cur)?'checked':''}> 今天這篇讀完了</label>
+    <div class="navs">
+      <button class="btn" id="prev" ${cur<=1?'disabled':''}>← 前一天</button>
+      <button class="btn" id="next" ${cur>=DAYS.length?'disabled':''}>下一天 →</button>
+    </div></div>`;
+  $('#main').innerHTML=h;
+  if(qs) wireQuiz(qs);
+  $('#prev').onclick=()=>go(cur-1); $('#next').onclick=()=>go(cur+1);
+  $('#doneBox').onchange=e=>{e.target.checked?readSet.add(cur):readSet.delete(cur);save('br-read',[...readSet]);};
+  document.title=`第${d.day}天 · 聖經中基本的啟示 每日中英對照`;
+  save('br-last',cur);
+}
+function wireQuiz(qs){
+  const mcN=qs.filter(q=>q.type==='mc').length; let answered=0, right=0;
+  const upd=()=>{ $('#score').textContent=answered?`選擇題答對 ${right} / ${mcN}`:''; };
+  document.querySelectorAll('.qi').forEach(el=>{
+    const q=qs[+el.dataset.i], exp=el.querySelector('.exp');
+    if(q.type==='mc'){
+      el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+        const j=+b.dataset.j;
+        el.querySelectorAll('.opt').forEach(x=>{x.disabled=true; if(+x.dataset.j===q.a) x.classList.add('right');});
+        if(j!==q.a) b.classList.add('wrong'); else right++;
+        answered++;
+        exp.innerHTML=`<b>${j===q.a?'答對了。':'正確答案是 '+'ABCD'[q.a]+'。'}</b>${esc(q.exp||'')}`;
+        exp.hidden=false; upd();
+      });
+    }else{
+      el.querySelector('.showans').onclick=e=>{exp.hidden=false;e.target.hidden=true;};
+    }
+  });
+}
+function go(n){ if(n<1||n>DAYS.length) return; location.hash='day-'+n; }
+function fromHash(){
+  const m=/^#day-(\d+)$/.exec(location.hash);
+  cur=m?Math.min(Math.max(+m[1],1),DAYS.length):Math.min(load('br-last',1),DAYS.length)||1;
+  render(); window.scrollTo(0,0);
+}
+function buildList(){
+  let h='',ch=0;
+  for(const d of DAYS){
+    if(d.ch!==ch){ if(ch) h+='</div></div>'; ch=d.ch; h+=`<div class="chgroup"><h3>第${CN[ch]}章　${esc(d.zt)}</h3><div class="daygrid">`; }
+    h+=`<a href="#day-${d.day}" class="${readSet.has(d.day)?'read':''} ${d.day===cur?'cur':''}" aria-label="第${d.day}天">${d.day}</a>`;
+  }
+  h+='</div></div>';
+  $('#groups').innerHTML=h;
+  $('#prog').textContent=`已讀 ${readSet.size} / ${DAYS.length} 天`;
+  $('#groups').querySelectorAll('a').forEach(a=>a.onclick=()=>$('#list').close());
+}
+$('#openList').onclick=()=>{buildList();$('#list').showModal();};
+$('#closeList').onclick=()=>$('#list').close();
+document.addEventListener('keydown',e=>{
+  if($('#list').open||e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1);
+});
+window.addEventListener('hashchange',fromHash);
+setMode(load('br-mode','pair'));
+readSet=new Set(load('br-read',[]));
+Promise.all([
+  fetch('days.json').then(r=>r.json()),
+  fetch('quiz.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+]).then(([j,q])=>{DAYS=j;QUIZ=q||{};fromHash();})
+  .catch(()=>{$('#main').innerHTML='<div class="loading">讀不到內容檔，請重新整理頁面。</div>';});
+</script>
+
+</body>
+</html>
