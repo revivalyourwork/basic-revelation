@@ -101,8 +101,12 @@ a.vr:hover{text-decoration-style:solid}
 #vpop .vl{display:grid;gap:.5rem;margin-top:.8rem}
 #vpop .vl div{display:flex;gap:.6rem;line-height:1.8}
 #vpop .vl b{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums;min-width:1.6rem;text-align:right}
-#vpop.zh .vl{font-family:var(--zh);font-size:1.05rem}
-#vpop.en .vl{font-family:var(--enf);font-size:1.02rem}
+#vpop h2 small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:.15rem}
+#vpop .vl span{display:grid;gap:.35rem;min-width:0}
+#vpop .vl p{margin:0}
+#vpop .vl p.zh{font-family:var(--zh);font-size:1.05rem}
+#vpop .vl p.en{font-family:var(--enf);font-size:.98rem;color:var(--en);line-height:1.65}
+#vpop .vl span p+p{padding-top:.35rem;border-top:1px dashed var(--line)}
 #vpop .src{font-size:.75rem;color:var(--muted);margin-top:.8rem}
 .foot{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;
   margin-top:1.5rem;padding:1rem;background:var(--paper);border:1px solid var(--line);border-radius:12px}
@@ -239,21 +243,29 @@ function render(){
 }
 // 內文經節：鍵顯示文字 → 可點連結
 const fmt=s=>esc(s).replace(/([^]*)([^]*)/g,(m,k,l)=>`<a href="#" class="vr" data-k="${k}">${l}</a>`);
+// 中文章數：一、十一、二十、二一、一一九
+function cnum(n){const d='○一二三四五六七八九';if(n<=10)return n===10?'十':d[n];if(n<20)return '十'+(n%10?d[n%10]:'');
+  if(n<100)return d[Math.floor(n/10)]+(n%10?d[n%10]:'十');if(n===100)return '一百';return String(n).split('').map(x=>d[x]).join('');}
+// 點中文或英文經節，都同時顯示中文與英文恢復本；點的那一種排在前面
 function showVerse(k){
-  const p=k.split('|'), pop=$('#vpop'); let title='', rows=[], src='';
+  const p=k.split('|'), pop=$('#vpop'), V=VERSES, bk=V.bk||[];
+  let zt='', et='', ns=[], zv={}, ev={}, first;
   if(p[0]==='Z'){
-    const it=VERSES.zh&&VERSES.zh[p[1]];
-    title=it?it.t:''; rows=it?it.v:[]; src='聖經恢復本（臺灣福音書房）'; pop.className='zh';
+    const it=V.zh&&V.zh[p[1]], q=p[1].split('_'), ch=V.en&&V.en[bk[q[0]-1]+'/'+q[1]];
+    first='zh'; zt=it?it.t:'';
+    if(it) it.v.forEach(([n,t])=>{ns.push(n);zv[n]=t;if(ch&&ch.v[n])ev[n]=ch.v[n];});
+    if(ch&&ch.a&&ns.length) et=ch.a+':'+ns[0]+(ns.length>1?'-'+ns[ns.length-1]:'');
   }else{
-    const ch=VERSES.en&&VERSES.en[p[1]+'/'+p[2]], a=+p[3], b=+p[4];
-    title=(ch&&ch.a?ch.a:'')+':'+a+(b>a?'-'+b:'');
-    for(let v=a;v<=b;v++) if(ch&&ch.v[v]) rows.push([v,ch.v[v]]);
-    src='Holy Bible Recovery Version'; pop.className='en';
+    const ch=V.en&&V.en[p[1]+'/'+p[2]], a=+p[3], b=+p[4], bi=bk.indexOf(p[1]), zc=V.zc&&V.zc[(bi+1)+'/'+p[2]];
+    first='en'; et=(ch&&ch.a?ch.a:'')+':'+a+(b>a?'-'+b:'');
+    for(let v=a;v<=b;v++){ if(ch&&ch.v[v]){ns.push(v);ev[v]=ch.v[v];} if(zc&&zc[v]){zv[v]=zc[v];if(!ns.includes(v))ns.push(v);} }
+    if(bi>=0&&V.zn) zt=V.zn[bi]+cnum(+p[2])+a+(b>a?'~'+b:'');
   }
-  $('#vtitle').textContent=title;
-  $('#vlist').innerHTML=rows.length?rows.map(([n,t])=>`<div><b>${n}</b><span>${esc(t)}</span></div>`).join(''):'<div>經文還在載入，請稍後再點一次。</div>';
-  $('#vsrc').textContent=src;
-  pop.showModal();
+  $('#vtitle').innerHTML=[first==='zh'?zt:et, first==='zh'?et:zt].filter(Boolean).map((t,i)=>i?`<small>${esc(t)}</small>`:esc(t)).join('');
+  const line=(lang,t)=>t?`<p class="${lang}">${esc(t)}</p>`:'';
+  $('#vlist').innerHTML=ns.length?ns.map(n=>`<div><b>${n}</b><span>${first==='zh'?line('zh',zv[n])+line('en',ev[n]):line('en',ev[n])+line('zh',zv[n])}</span></div>`).join(''):'<div>經文還在載入，請稍後再點一次。</div>';
+  $('#vsrc').textContent='中文：聖經恢復本（臺灣福音書房）｜English: Holy Bible Recovery Version';
+  pop.className=first; pop.showModal();
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('a.vr'); if(!a) return;
