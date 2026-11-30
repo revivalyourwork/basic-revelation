@@ -103,9 +103,9 @@ a.vr:hover{text-decoration-style:solid}
 #vpop .vl b{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums;min-width:1.6rem;text-align:right}
 #vpop h2 small{display:block;font-weight:400;font-size:.85rem;color:var(--muted);margin-top:.15rem}
 #vpop .vl span{display:grid;gap:.35rem;min-width:0}
-#vpop .vl p{margin:0}
-#vpop .vl p.zh{font-family:var(--zh);font-size:1.05rem}
-#vpop .vl p.en{font-family:var(--enf);font-size:.98rem;color:var(--en);line-height:1.65}
+#vpop .vl p{margin:0;text-indent:0;text-align:left;font-weight:400}
+#vpop .vl p.vz{font-family:var(--zh);font-size:1.05rem}
+#vpop .vl p.ve{font-family:var(--enf);font-size:.98rem;color:var(--en);line-height:1.65}
 #vpop .vl span p+p{padding-top:.35rem;border-top:1px dashed var(--line)}
 #vpop .src{font-size:.75rem;color:var(--muted);margin-top:.8rem}
 .foot{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;
@@ -262,10 +262,10 @@ function showVerse(k){
     if(bi>=0&&V.zn) zt=V.zn[bi]+cnum(+p[2])+a+(b>a?'~'+b:'');
   }
   $('#vtitle').innerHTML=[first==='zh'?zt:et, first==='zh'?et:zt].filter(Boolean).map((t,i)=>i?`<small>${esc(t)}</small>`:esc(t)).join('');
-  const line=(lang,t)=>t?`<p class="${lang}">${esc(t)}</p>`:'';
+  const line=(lang,t)=>t?`<p class="v${lang[0]}">${esc(t)}</p>`:'';
   $('#vlist').innerHTML=ns.length?ns.map(n=>`<div><b>${n}</b><span>${first==='zh'?line('zh',zv[n])+line('en',ev[n]):line('en',ev[n])+line('zh',zv[n])}</span></div>`).join(''):'<div>經文還在載入，請稍後再點一次。</div>';
   $('#vsrc').textContent='中文：聖經恢復本（臺灣福音書房）｜English: Holy Bible Recovery Version';
-  pop.className=first; pop.showModal();
+  pop.className='f-'+first; pop.showModal();
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('a.vr'); if(!a) return;
