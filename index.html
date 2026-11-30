@@ -322,6 +322,6 @@ Promise.all([
   fetch('days.json').then(r=>r.json()),
   fetch('quiz.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
 ]).then(([j,q])=>{DAYS=j;QUIZ=q||{};fromHash();
-  fetch('verses.json').then(r=>r.json()).then(v=>{VERSES=v;}).catch(()=>{});})
+  fetch('verses.json?v=2').then(r=>r.json()).then(v=>{VERSES=v;}).catch(()=>{});})
   .catch(()=>{$('#main').innerHTML='<div class="loading">讀不到內容檔，請重新整理頁面。</div>';});
 </script>
