@@ -93,6 +93,17 @@ body.m-seq .en{border-left:3px solid var(--accent-soft);padding-left:1rem;margin
 .qi textarea{font:inherit;font-family:var(--zh);font-size:.98rem;width:100%;min-height:4.5rem;border:1px solid var(--line);
   border-radius:8px;padding:.55rem .7rem;background:var(--bg);color:var(--ink);resize:vertical}
 .score{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:.6rem;border-top:1px solid var(--line)}
+a.vr{color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.en a.vr{color:var(--en)}
+a.vr:hover{text-decoration-style:solid}
+#vpop{width:min(560px,calc(100vw - 32px))}
+#vpop h2{margin:0;font-size:1.05rem}
+#vpop .vl{display:grid;gap:.5rem;margin-top:.8rem}
+#vpop .vl div{display:flex;gap:.6rem;line-height:1.8}
+#vpop .vl b{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums;min-width:1.6rem;text-align:right}
+#vpop.zh .vl{font-family:var(--zh);font-size:1.05rem}
+#vpop.en .vl{font-family:var(--enf);font-size:1.02rem}
+#vpop .src{font-size:.75rem;color:var(--muted);margin-top:.8rem}
 .foot{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;
   margin-top:1.5rem;padding:1rem;background:var(--paper);border:1px solid var(--line);border-radius:12px}
 .done{display:flex;align-items:center;gap:.5rem;font-size:.95rem;cursor:pointer}
@@ -141,9 +152,15 @@ dialog::backdrop{background:rgba(10,20,22,.45)}
   <p class="note">每天約 10 分鐘：中文約 1,300 字、英文約 850 字（以中文每分鐘 350 字、英文每分鐘 150 字估算）。勾選「已讀」只記在這台裝置的瀏覽器裏。</p>
 </dialog>
 
+<dialog id="vpop">
+  <div class="dlghead"><h2 id="vtitle"></h2><button class="btn" id="vclose">關閉</button></div>
+  <div class="vl" id="vlist"></div>
+  <p class="src" id="vsrc"></p>
+</dialog>
+
 <script>
 const CN=['','一','二','三','四','五','六','七','八','九','十','十一'];
-let DAYS=[], QUIZ={}, cur=1, readSet=new Set();
+let DAYS=[], QUIZ={}, VERSES={}, cur=1, readSet=new Set();
 const $=s=>document.querySelector(s);
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function load(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
@@ -172,8 +189,8 @@ function render(){
     h+='<div class="sec">';
     if(b.zh_h||b.en_h) h+=`<div class="row"><div class="col zh">${b.zh_h?`<h2>${esc(b.zh_h)}</h2>`:''}</div><div class="col en">${b.en_h?`<h2>${esc(b.en_h)}</h2>`:''}</div></div>`;
     for(const [z,e] of (b.r||[[b.zh,b.en]])){
-      const zh=z.map(p=>`<p>${esc(p)}</p>`).join('');
-      const en=e.map(p=>p.startsWith('<h>')?`<h3>${esc(p.slice(3))}</h3>`:`<p>${esc(p)}</p>`).join('');
+      const zh=z.map(p=>`<p>${fmt(p)}</p>`).join('');
+      const en=e.map(p=>p.startsWith('<h>')?`<h3>${esc(p.slice(3))}</h3>`:`<p>${fmt(p)}</p>`).join('');
       h+=`<div class="row"><div class="col zh">${zh}</div><div class="col en">${en}</div></div>`;
     }
     h+='</div>';
@@ -206,6 +223,30 @@ function render(){
   document.title=`第${d.day}天 · 聖經中基本的啟示 每日中英對照`;
   save('br-last',cur);
 }
+// 內文經節：鍵顯示文字 → 可點連結
+const fmt=s=>esc(s).replace(/([^]*)([^]*)/g,(m,k,l)=>`<a href="#" class="vr" data-k="${k}">${l}</a>`);
+function showVerse(k){
+  const p=k.split('|'), pop=$('#vpop'); let title='', rows=[], src='';
+  if(p[0]==='Z'){
+    const it=VERSES.zh&&VERSES.zh[p[1]];
+    title=it?it.t:''; rows=it?it.v:[]; src='聖經恢復本（臺灣福音書房）'; pop.className='zh';
+  }else{
+    const ch=VERSES.en&&VERSES.en[p[1]+'/'+p[2]], a=+p[3], b=+p[4];
+    title=(ch&&ch.a?ch.a:'')+':'+a+(b>a?'-'+b:'');
+    for(let v=a;v<=b;v++) if(ch&&ch.v[v]) rows.push([v,ch.v[v]]);
+    src='Holy Bible Recovery Version'; pop.className='en';
+  }
+  $('#vtitle').textContent=title;
+  $('#vlist').innerHTML=rows.length?rows.map(([n,t])=>`<div><b>${n}</b><span>${esc(t)}</span></div>`).join(''):'<div>經文還在載入，請稍後再點一次。</div>';
+  $('#vsrc').textContent=src;
+  pop.showModal();
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a.vr'); if(!a) return;
+  e.preventDefault(); showVerse(a.dataset.k);
+});
+$('#vclose').onclick=()=>$('#vpop').close();
+$('#vpop').addEventListener('click',e=>{ if(e.target.id==='vpop') $('#vpop').close(); });
 function wireQuiz(qs){
   const mcN=qs.filter(q=>q.type==='mc').length; let answered=0, right=0;
   const upd=()=>{ $('#score').textContent=answered?`選擇題答對 ${right} / ${mcN}`:''; };
@@ -254,7 +295,8 @@ readSet=new Set(load('br-read',[]));
 Promise.all([
   fetch('days.json').then(r=>r.json()),
   fetch('quiz.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
-]).then(([j,q])=>{DAYS=j;QUIZ=q||{};fromHash();})
+]).then(([j,q])=>{DAYS=j;QUIZ=q||{};fromHash();
+  fetch('verses.json').then(r=>r.json()).then(v=>{VERSES=v;}).catch(()=>{});})
   .catch(()=>{$('#main').innerHTML='<div class="loading">讀不到內容檔，請重新整理頁面。</div>';});
 </script>
 
