@@ -117,6 +117,29 @@ a.vr:hover{text-decoration-style:solid}
 #wpop .wf{font-family:var(--enf);font-size:.85rem;color:var(--muted)}
 #wpop .wp{font-size:.75rem;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 .45rem;line-height:1.5}
 #wpop .wm{font-family:var(--zh);font-size:1rem;line-height:1.7;margin-top:.3rem}
+#wpop .wv{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.45rem;padding-top:.4rem;
+  border-top:1px dashed var(--line);font-size:.78rem;color:var(--done)}
+#wpop .wv button{font:inherit;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
+.btn.sm{font-size:.78rem;padding:.25rem .55rem}
+.vtools{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.6rem}
+#vsort{font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:.35rem .5rem}
+#vbody{display:grid}
+.vi{padding:.75rem 0;border-top:1px solid var(--line);display:grid;gap:.3rem}
+.vi.done{opacity:.55}
+.vh{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.vh b{font-family:var(--enf);font-size:1.1rem;color:var(--en)}
+.vh b.big{font-size:1.6rem}
+.vh .wp{font-size:.72rem;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 .45rem;line-height:1.5}
+.vn{font-size:.78rem;color:var(--muted)}
+.vn a{color:var(--accent)}
+.va{margin-left:auto;display:inline-flex;gap:.35rem}
+.vi .wm{font-family:var(--zh);line-height:1.7}
+.vs{font-family:var(--enf);font-size:.92rem;line-height:1.6;color:var(--muted)}
+.vs mark{background:var(--accent-soft);color:var(--ink);border-radius:3px;padding:0 .15em}
+.vq{display:grid;gap:.8rem;padding-top:.4rem}
+.vqs{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.vqn{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.95rem}
+.empty{color:var(--muted);padding:1rem 0}
 .foot{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;
   margin-top:1.5rem;padding:1rem;background:var(--paper);border:1px solid var(--line);border-radius:12px}
 .done{display:flex;align-items:center;gap:.5rem;font-size:.95rem;cursor:pointer}
@@ -155,6 +178,7 @@ dialog::backdrop{background:rgba(10,20,22,.45)}
       <button id="m-en" data-m="en" aria-pressed="false">EN</button>
     </div>
     <button class="btn" id="theme" title="切換日間／夜間模式">自動</button>
+    <button class="btn" id="openVoc">生字本</button>
     <button class="btn" id="openList">目錄</button>
   </header>
 
@@ -168,6 +192,16 @@ dialog::backdrop{background:rgba(10,20,22,.45)}
 </dialog>
 
 <div id="wpop" role="tooltip" hidden></div>
+
+<dialog id="vocab">
+  <div class="dlghead"><h2>生字本</h2><span class="prog" id="vcount"></span><button class="btn" id="vclose2">關閉</button></div>
+  <div class="vtools">
+    <div class="seg" id="vtab" role="group" aria-label="生字本"><button type="button" data-t="list">清單</button><button type="button" data-t="quiz">複習</button></div>
+    <select id="vsort" aria-label="排序"><option value="new">最近查的</option><option value="many">查最多次</option><option value="az">A–Z</option></select>
+  </div>
+  <div id="vbody"></div>
+  <p class="note">讀經文時點英文單字，就會自動收進生字本。複習時答錯多的字會比較常出現；答對 3 次以上可以標為「已熟」。生字本只存在這台裝置的瀏覽器裏。</p>
+</dialog>
 
 <dialog id="vpop">
   <div class="dlghead"><h2 id="vtitle"></h2><button class="btn" id="vclose">關閉</button></div>
@@ -185,10 +219,10 @@ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
 function setMode(m){
   document.body.className='m-'+m;
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  document.querySelectorAll('.bar .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   save('br-mode',m);
 }
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+document.querySelectorAll('.bar .seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 
 // 日間／夜間：自動（跟系統）→ 日間 → 夜間 循環
 const THEMES={auto:'自動',light:'☀ 日間',dark:'☾ 夜間'};
@@ -301,6 +335,79 @@ function wordAt(x,y){
   return {w:t.slice(s,e), r, b};
 }
 function hideWord(){ $('#wpop').hidden=true; }
+
+// ---------- 生字本（存在這台裝置的瀏覽器） ----------
+let VOC=load('br-vocab',{});
+const saveVoc=()=>{save('br-vocab',VOC);updVocBtn();};
+function sentenceOf(text,w){
+  const ss=text.replace(/\s+/g,' ').split(/(?<=[.!?;])\s+/);
+  const re=new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b');
+  const s=ss.find(x=>re.test(x))||''; return s.length>240?s.slice(0,240)+'…':s;
+}
+function addVocab(lemma,pos,m,w,s){
+  const k=lemma.toLowerCase(), e=VOC[k]||{k,l:lemma,p:pos,m,n:0,ok:0,bad:0,done:false};
+  e.n++; e.t=Date.now(); e.d=cur; e.w=w; if(s) e.s=s; e.done=false;
+  VOC[k]=e; saveVoc(); return e;
+}
+function delVocab(k){ delete VOC[k]; saveVoc(); }
+function updVocBtn(){ const n=Object.values(VOC).filter(e=>!e.done).length; $('#openVoc').textContent='生字本'+(n?` ${n}`:''); }
+function hl(s,w){ return esc(s).replace(new RegExp('\\b('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')\\b'),'<mark>$1</mark>'); }
+
+let vTab='list', vSort=load('br-vsort','new');
+function openVoc(){ vTab='list'; renderVoc(); $('#vocab').showModal(); }
+function renderVoc(){
+  const all=Object.values(VOC), todo=all.filter(e=>!e.done);
+  $('#vcount').textContent=`共 ${all.length} 字・已熟 ${all.length-todo.length}`;
+  document.querySelectorAll('#vtab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===vTab));
+  $('#vsort').hidden=vTab!=='list';
+  if(vTab==='quiz') return renderQuiz();
+  if(!all.length){ $('#vbody').innerHTML='<p class="empty">還沒有生字。讀經文時點英文單字，就會自動收進來。</p>'; return; }
+  const by={new:(a,b)=>b.t-a.t, many:(a,b)=>b.n-a.n||b.t-a.t, az:(a,b)=>a.k.localeCompare(b.k)}[vSort];
+  const list=[...todo.sort(by),...all.filter(e=>e.done).sort(by)];
+  $('#vbody').innerHTML=list.map(e=>`<div class="vi${e.done?' done':''}">
+    <div class="vh"><b>${esc(e.l)}</b><span class="wp">${esc(POS[e.p]||e.p)}</span><span class="vn">查 ${e.n} 次${e.d?`・<a href="#day-${e.d}" data-go>第 ${e.d} 天</a>`:''}</span>
+    <span class="va"><button type="button" class="btn sm" data-done="${esc(e.k)}">${e.done?'取消已熟':'已熟'}</button><button type="button" class="btn sm" data-del="${esc(e.k)}">移除</button></span></div>
+    <div class="wm">${esc(e.m)}</div>${e.s?`<div class="vs">${hl(e.s,e.w||e.l)}</div>`:''}</div>`).join('');
+}
+// 複習：看英文單字與例句，選中文意思
+let Q=null, qScore={r:0,t:0};
+function nextQ(){
+  const pool=Object.values(VOC).filter(e=>!e.done);
+  if(!pool.length){ Q=null; return; }
+  pool.sort((a,b)=>(a.ok-a.bad)-(b.ok-b.bad)||Math.random()-.5);   // 答錯多、答對少的優先
+  const e=pool[Math.floor(Math.random()*Math.min(pool.length,5))];
+  const seen=new Set([e.m]), wrong=[], src=Object.values(GLOSS), same=src.filter(g=>g[1]===e.p);
+  for(let i=0;i<400&&wrong.length<3;i++){ const g=(i<200&&same.length>10?same:src)[Math.floor(Math.random()*(i<200&&same.length>10?same:src).length)]; if(!seen.has(g[2])){seen.add(g[2]);wrong.push(g[2]);} }
+  const opts=[e.m,...wrong].sort(()=>Math.random()-.5);
+  Q={e,opts,ans:opts.indexOf(e.m),picked:null};
+}
+function renderQuiz(){
+  if(!Q) nextQ();
+  if(!Q){ $('#vbody').innerHTML='<p class="empty">生字本裏沒有要複習的字。讀經文時點英文單字收進來，或把「已熟」取消。</p>'; return; }
+  const {e,opts,ans,picked}=Q;
+  $('#vbody').innerHTML=`<div class="vq">
+    <div class="vqs">本次答對 ${qScore.r} / ${qScore.t}</div>
+    <div class="vh"><b class="big">${esc(e.l)}</b><span class="wp">${esc(POS[e.p]||e.p)}</span></div>
+    ${e.s?`<div class="vs">${hl(e.s,e.w||e.l)}</div>`:''}
+    <div class="opts">${opts.map((o,i)=>`<button type="button" class="opt${picked!=null?(i===ans?' right':i===picked?' wrong':''):''}" data-q="${i}" ${picked!=null?'disabled':''}><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+    ${picked!=null?`<div class="vqn"><span>${picked===ans?'答對了！':'正確答案是 '+'ABCD'[ans]}${e.ok>=3&&picked===ans?'，這個字已經答對 '+e.ok+' 次':''}</span>
+      <span class="va">${picked===ans&&e.ok>=3?`<button type="button" class="btn sm" data-qdone>標為已熟</button>`:''}<button type="button" class="btn" data-qnext>下一題</button></span></div>`:''}
+  </div>`;
+}
+$('#vbody').addEventListener('click',ev=>{
+  const t=ev.target.closest('button,a'); if(!t) return;
+  if(t.dataset.done){ const e=VOC[t.dataset.done]; e.done=!e.done; saveVoc(); renderVoc(); }
+  else if(t.dataset.del){ delVocab(t.dataset.del); renderVoc(); }
+  else if(t.dataset.q!=null&&Q&&Q.picked==null){ Q.picked=+t.dataset.q; const ok=Q.picked===Q.ans; Q.e.ok+=ok; Q.e.bad+=!ok; qScore.t++; qScore.r+=ok; saveVoc(); renderQuiz(); }
+  else if('qnext' in t.dataset){ nextQ(); renderQuiz(); }
+  else if('qdone' in t.dataset){ Q.e.done=true; saveVoc(); nextQ(); renderVoc(); }
+  else if('go' in t.dataset){ $('#vocab').close(); }
+});
+document.querySelectorAll('#vtab button').forEach(b=>b.onclick=()=>{vTab=b.dataset.t; if(vTab==='quiz'){Q=null;qScore={r:0,t:0};} renderVoc();});
+$('#vsort').onchange=()=>{vSort=$('#vsort').value; save('br-vsort',vSort); renderVoc();};
+$('#openVoc').onclick=openVoc;
+$('#vclose2').onclick=()=>$('#vocab').close();
+$('#vsort').value=vSort; updVocBtn();
 document.addEventListener('click',e=>{
   if(e.target.closest('#wpop')) return;
   const p=e.target.closest('.en p, .en h2, .en h3, .ent');
@@ -309,7 +416,10 @@ document.addEventListener('click',e=>{
   const lw=hit.w.toLowerCase().replace(/’/g,"'").replace(/'s$/,''), g=GLOSS[lw];
   if(!g){ hideWord(); return; }
   const [lemma,pos,m]=g, pop=$('#wpop');
-  pop.innerHTML=`<div class="wh"><b>${esc(lemma)}</b>${lemma.toLowerCase()!==lw?`<span class="wf">${esc(hit.w)}</span>`:''}<span class="wp">${esc(POS[pos]||pos)}</span></div><div class="wm">${esc(m).replace(/；/g,'；<wbr>')}</div>`;
+  const ent=addVocab(lemma,pos,m,hit.w,sentenceOf(p.textContent,hit.w));
+  pop.innerHTML=`<div class="wh"><b>${esc(lemma)}</b>${lemma.toLowerCase()!==lw?`<span class="wf">${esc(hit.w)}</span>`:''}<span class="wp">${esc(POS[pos]||pos)}</span></div><div class="wm">${esc(m).replace(/；/g,'；<wbr>')}</div>`
+    +`<div class="wv">★ 已收進生字本${ent.n>1?`（第 ${ent.n} 次查）`:''}<button type="button" data-undo="${esc(ent.k)}">移除</button></div>`;
+  pop.querySelector('[data-undo]').onclick=ev=>{ev.stopPropagation();delVocab(ent.k);hideWord();};
   pop.hidden=false;
   const W=pop.offsetWidth, H=pop.offsetHeight, vw=innerWidth, vh=innerHeight;
   let left=Math.min(Math.max(8,hit.b.left+hit.b.width/2-W/2),vw-W-8);
