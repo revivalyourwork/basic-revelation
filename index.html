@@ -108,6 +108,15 @@ a.vr:hover{text-decoration-style:solid}
 #vpop .vl p.ve{font-family:var(--enf);font-size:.98rem;color:var(--en);line-height:1.65}
 #vpop .vl span p+p{padding-top:.35rem;border-top:1px dashed var(--line)}
 #vpop .src{font-size:.75rem;color:var(--muted);margin-top:.8rem}
+.en p,.en h2,.en h3,.ent{cursor:help}
+.meta .tip{color:var(--accent)}
+#wpop{position:fixed;z-index:20;max-width:min(300px,calc(100vw - 16px));background:var(--paper);color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#wpop .wh{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+#wpop .wh b{font-family:var(--enf);font-size:1.1rem;color:var(--en)}
+#wpop .wf{font-family:var(--enf);font-size:.85rem;color:var(--muted)}
+#wpop .wp{font-size:.75rem;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 .45rem;line-height:1.5}
+#wpop .wm{font-family:var(--zh);font-size:1rem;line-height:1.7;margin-top:.3rem}
 .foot{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;
   margin-top:1.5rem;padding:1rem;background:var(--paper);border:1px solid var(--line);border-radius:12px}
 .done{display:flex;align-items:center;gap:.5rem;font-size:.95rem;cursor:pointer}
@@ -158,6 +167,8 @@ dialog::backdrop{background:rgba(10,20,22,.45)}
   <p class="note">每天約 10 分鐘：中文約 1,300 字、英文約 850 字（以中文每分鐘 350 字、英文每分鐘 150 字估算）。勾選「已讀」只記在這台裝置的瀏覽器裏。</p>
 </dialog>
 
+<div id="wpop" role="tooltip" hidden></div>
+
 <dialog id="vpop">
   <div class="dlghead"><h2 id="vtitle"></h2><button class="btn" id="vclose">關閉</button></div>
   <div class="vl" id="vlist"></div>
@@ -201,7 +212,7 @@ function render(){
     <div class="eyebrow">DAY ${d.day} / ${DAYS.length}　·　第${CN[d.ch]}章 ${k}/${n}</div>
     <h1>${esc(d.zt)}</h1>
     <div class="ent">Chapter ${d.ch} · ${esc(d.et)}</div>
-    <div class="meta"><span>約 <b>${Math.round(d.min)}</b> 分鐘</span><span>中文 <b>${d.zc.toLocaleString()}</b> 字</span><span>English <b>${d.ew.toLocaleString()}</b> words</span></div>
+    <div class="meta"><span>約 <b>${Math.round(d.min)}</b> 分鐘</span><span>中文 <b>${d.zc.toLocaleString()}</b> 字</span><span>English <b>${d.ew.toLocaleString()}</b> words</span><span class="tip">點英文單字可看中文意思</span></div>
   </section>`;
   for(const b of d.b){
     h+='<div class="sec">';
@@ -271,6 +282,43 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('a.vr'); if(!a) return;
   e.preventDefault(); showVerse(a.dataset.k);
 });
+
+// 點英文單字 → 顯示詞性與中文意思（代名詞、介係詞、連接詞等不顯示）
+let GLOSS={};
+const POS={'名':'名詞','動':'動詞','形':'形容詞','副':'副詞','專名':'專有名詞','片':'片語','感':'感嘆詞'};
+function wordAt(x,y){
+  let node,off;
+  if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(!p)return;node=p.offsetNode;off=p.offset;}
+  else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return;node=r.startContainer;off=r.startOffset;}
+  if(!node||node.nodeType!==3) return;
+  const t=node.data, ok=c=>/[A-Za-z'’-]/.test(c||''); let s=off,e=off;
+  while(s>0&&ok(t[s-1]))s--; while(e<t.length&&ok(t[e]))e++;
+  while(s<e&&/['’-]/.test(t[s]))s++; while(e>s&&/['’-]/.test(t[e-1]))e--;
+  if(e<=s) return;
+  const r=document.createRange(); r.setStart(node,s); r.setEnd(node,e);
+  const b=r.getBoundingClientRect();
+  if(x<b.left-3||x>b.right+3||y<b.top-3||y>b.bottom+3) return;
+  return {w:t.slice(s,e), r, b};
+}
+function hideWord(){ $('#wpop').hidden=true; }
+document.addEventListener('click',e=>{
+  if(e.target.closest('#wpop')) return;
+  const p=e.target.closest('.en p, .en h2, .en h3, .ent');
+  if(!p||e.target.closest('a')||!getSelection().isCollapsed){ hideWord(); return; }
+  const hit=wordAt(e.clientX,e.clientY); if(!hit){ hideWord(); return; }
+  const lw=hit.w.toLowerCase().replace(/’/g,"'").replace(/'s$/,''), g=GLOSS[lw];
+  if(!g){ hideWord(); return; }
+  const [lemma,pos,m]=g, pop=$('#wpop');
+  pop.innerHTML=`<div class="wh"><b>${esc(lemma)}</b>${lemma.toLowerCase()!==lw?`<span class="wf">${esc(hit.w)}</span>`:''}<span class="wp">${esc(POS[pos]||pos)}</span></div><div class="wm">${esc(m).replace(/；/g,'；<wbr>')}</div>`;
+  pop.hidden=false;
+  const W=pop.offsetWidth, H=pop.offsetHeight, vw=innerWidth, vh=innerHeight;
+  let left=Math.min(Math.max(8,hit.b.left+hit.b.width/2-W/2),vw-W-8);
+  let top=hit.b.bottom+8; if(top+H>vh-8) top=hit.b.top-H-8;
+  pop.style.left=left+'px'; pop.style.top=top+'px';
+  const sel=getSelection(); sel.removeAllRanges(); sel.addRange(hit.r);
+});
+addEventListener('scroll',hideWord,{passive:true});
+addEventListener('keydown',e=>{ if(e.key==='Escape') hideWord(); });
 $('#vclose').onclick=()=>$('#vpop').close();
 $('#vpop').addEventListener('click',e=>{ if(e.target.id==='vpop') $('#vpop').close(); });
 function wireQuiz(qs){
@@ -319,9 +367,10 @@ window.addEventListener('hashchange',fromHash);
 setMode(load('br-mode','pair'));
 readSet=new Set(load('br-read',[]));
 Promise.all([
-  fetch('days.json').then(r=>r.json()),
-  fetch('quiz.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+  fetch('days.json?v=2').then(r=>r.json()),
+  fetch('quiz.json?v=2').then(r=>r.ok?r.json():{}).catch(()=>({}))
 ]).then(([j,q])=>{DAYS=j;QUIZ=q||{};fromHash();
-  fetch('verses.json?v=2').then(r=>r.json()).then(v=>{VERSES=v;}).catch(()=>{});})
+  fetch('verses.json?v=2').then(r=>r.json()).then(v=>{VERSES=v;}).catch(()=>{});
+  fetch('gloss.json?v=1').then(r=>r.json()).then(g=>{GLOSS=g;}).catch(()=>{});})
   .catch(()=>{$('#main').innerHTML='<div class="loading">讀不到內容檔，請重新整理頁面。</div>';});
 </script>
