@@ -346,7 +346,7 @@ function sentenceOf(text,w){
 }
 function addVocab(lemma,pos,m,w,s){
   const k=lemma.toLowerCase(), e=VOC[k]||{k,l:lemma,p:pos,m,n:0,ok:0,bad:0,done:false};
-  e.n++; e.t=Date.now(); e.d=cur; e.w=w; if(s) e.s=s; e.done=false;
+  e.n++; e.t=Date.now(); e.d=cur; delete e.loc; e.w=w; if(s) e.s=s; e.done=false;
   VOC[k]=e; saveVoc(); return e;
 }
 function delVocab(k){ delete VOC[k]; saveVoc(); }
@@ -477,10 +477,10 @@ window.addEventListener('hashchange',fromHash);
 setMode(load('br-mode','pair'));
 readSet=new Set(load('br-read',[]));
 Promise.all([
-  fetch('days.json?v=2').then(r=>r.json()),
+  fetch('days.json?v=3').then(r=>r.json()),
   fetch('quiz.json?v=2').then(r=>r.ok?r.json():{}).catch(()=>({}))
 ]).then(([j,q])=>{DAYS=j;QUIZ=q||{};fromHash();
-  fetch('verses.json?v=2').then(r=>r.json()).then(v=>{VERSES=v;}).catch(()=>{});
+  fetch('verses.json?v=3').then(r=>r.json()).then(v=>{VERSES=v;}).catch(()=>{});
   fetch('gloss.json?v=1').then(r=>r.json()).then(g=>{GLOSS=g;}).catch(()=>{});})
   .catch(()=>{$('#main').innerHTML='<div class="loading">讀不到內容檔，請重新整理頁面。</div>';});
 </script>
